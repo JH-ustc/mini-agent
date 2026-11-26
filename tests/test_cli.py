@@ -19,6 +19,7 @@ def test_help_exits_zero_and_lists_version_flag(capsys) -> None:
     out = capsys.readouterr().out
     assert "usage: mini-agent" in out
     assert "--version" in out
+    assert "--list-tools" in out
 
 
 def test_unknown_argument_exits_with_usage_error(capsys) -> None:
@@ -28,3 +29,12 @@ def test_unknown_argument_exits_with_usage_error(capsys) -> None:
     assert excinfo.value.code == 2
     err = capsys.readouterr().err
     assert "unrecognized arguments" in err
+
+
+def test_list_tools_prints_registry_and_skips_greeting(capsys) -> None:
+    main(["--list-tools"])
+
+    out = capsys.readouterr().out
+    assert "echo" in out
+    assert "Return the given text unchanged." in out
+    assert "Hello from mini-agent!" not in out

@@ -1,0 +1,49 @@
+"""Tests for the tool registry."""
+
+import pytest
+
+from mini_agent.agent import Tool, ToolRegistry, build_default_registry
+
+
+def _tool(name: str = "noop") -> Tool:
+    return Tool(name=name, description="does nothing", func=lambda: "ok")
+
+
+def test_register_and_lookup_preserves_order() -> None:
+    registry = ToolRegistry()
+    registry.register(_tool("a"))
+    registry.register(_tool("b"))
+
+    assert registry.names() == ("a", "b")
+    assert len(registry) == 2
+    assert "a" in registry
+    assert registry.get("b").name == "b"
+
+
+def test_duplicate_name_is_rejected() -> None:
+    registry = ToolRegistry()
+    registry.register(_tool("dup"))
+
+    with pytest.raises(ValueError, match="already registered: dup"):
+        registry.register(_tool("dup"))
+
+
+def test_unknown_tool_lists_known_names() -> None:
+    registry = ToolRegistry()
+    registry.register(_tool("a"))
+
+    with pytest.raises(KeyError, match=r"unknown tool: missing \(known: a\)"):
+        registry.get("missing")
+
+
+def test_unknown_tool_with_empty_registry_says_none() -> None:
+    with pytest.raises(KeyError, match=r"\(known: <none>\)"):
+        ToolRegistry().get("anything")
+
+
+def test_tool_is_callable_through_registry() -> None:
+    registry = build_default_registry()
+    echo = registry.get("echo")
+
+    assert echo("hi") == "hi"
+    assert echo("hi") == registry.get("echo").func("hi")

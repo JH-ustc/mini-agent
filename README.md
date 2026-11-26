@@ -11,33 +11,26 @@ A minimal Python agent project skeleton managed with [uv](https://docs.astral.sh
 
 ## Quick start
 
-```bash
-uv sync
-uv run mini-agent
-uv run mini-agent --version
-uv run python -m mini_agent
-uv run pytest
-```
 
-The entry point is `src/mini_agent/__init__.py` and currently prints `Hello from mini-agent!`.
-`--version` prints the installed package version, and the `__main__.py` module makes
-`python -m mini_agent` work the same way. `tests/test_smoke.py` covers both paths.
+
+The entry point is  and currently prints .
+ prints the installed package version,  prints the tools registered
+with the default agent, and the  module makes  work the
+same way.  covers the greeting and version paths, while
+ covers help, usage errors and .
+
+## Tools
+
+ holds the first agent primitives: a frozen  dataclass and a
+ that rejects duplicate names and reports the known names when a lookup fails.
+ returns the tools shipped with the skeleton — today just ,
+a placeholder that returns its input unchanged.
 
 ## Project layout
 
-```text
-.
-├── pyproject.toml
-├── .python-version
-├── .github/workflows/ci.yml
-├── src/mini_agent/__init__.py
-├── src/mini_agent/__main__.py
-└── tests/
-    ├── test_cli.py
-    └── test_smoke.py
-```
+
 
 ## Status
 
 Early skeleton (W1D1). Agent functionality will be added incrementally.
-GitHub Actions runs the test suite on every push to `main` and on pull requests.
+GitHub Actions runs the test suite on every push to  and on pull requests.

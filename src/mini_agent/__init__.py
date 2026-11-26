@@ -3,7 +3,9 @@
 import argparse
 from importlib.metadata import PackageNotFoundError, version
 
-__all__ = ["main"]
+from mini_agent.agent import ToolRegistry, build_default_registry
+
+__all__ = ["build_parser", "main"]
 
 
 def _package_version() -> str:
@@ -23,10 +25,25 @@ def build_parser() -> argparse.ArgumentParser:
         action="version",
         version=f"%(prog)s {_package_version()}",
     )
+    parser.add_argument(
+        "--list-tools",
+        action="store_true",
+        help="list the tools registered with the default agent and exit",
+    )
     return parser
+
+
+def format_tools(registry: ToolRegistry) -> str:
+    """Render registry as one name  description line per tool."""
+    tools = registry.tools()
+    width = max((len(tool.name) for tool in tools), default=0)
+    return "\n".join(f"{tool.name:<{width}}  {tool.description}" for tool in tools)
 
 
 def main(argv: list[str] | None = None) -> None:
     """Run the mini-agent command line."""
-    build_parser().parse_args(argv)
+    args = build_parser().parse_args(argv)
+    if args.list_tools:
+        print(format_tools(build_default_registry()))
+        return
     print("Hello from mini-agent!")

@@ -1,0 +1,67 @@
+"""Minimal agent primitives: tools and their registry."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+__all__ = ["Tool", "ToolRegistry", "build_default_registry"]
+
+
+@dataclass(frozen=True)
+class Tool:
+    """A named callable the agent is allowed to invoke."""
+
+    name: str
+    description: str
+    func: Callable[..., str]
+
+    def __call__(self, *args: object, **kwargs: object) -> str:
+        """Invoke the underlying function."""
+        return self.func(*args, **kwargs)
+
+
+class ToolRegistry:
+    """Ordered collection of tools, addressable by name."""
+
+    def __init__(self) -> None:
+        self._tools: dict[str, Tool] = {}
+
+    def register(self, tool: Tool) -> None:
+        """Add tool, rejecting names that are already taken."""
+        if tool.name in self._tools:
+            raise ValueError(f"tool already registered: {tool.name}")
+        self._tools[tool.name] = tool
+
+    def get(self, name: str) -> Tool:
+        """Return the tool called name or raise KeyError."""
+        try:
+            return self._tools[name]
+        except KeyError:
+            known = ", ".join(self._tools) or "<none>"
+            raise KeyError(f"unknown tool: {name} (known: {known})") from None
+
+    def tools(self) -> tuple[Tool, ...]:
+        """Return the registered tools in registration order."""
+        return tuple(self._tools.values())
+
+    def names(self) -> tuple[str, ...]:
+        """Return the registered tool names in registration order."""
+        return tuple(self._tools)
+
+    def __len__(self) -> int:
+        return len(self._tools)
+
+    def __contains__(self, name: object) -> bool:
+        return name in self._tools
+
+
+def _echo(text: str = "") -> str:
+    return text
+
+
+def build_default_registry() -> ToolRegistry:
+    """Return a registry holding the tools shipped with the skeleton."""
+    registry = ToolRegistry()
+    registry.register(
+        Tool(name="echo", description="Return the given text unchanged.", func=_echo)
+    )
+    return registry
