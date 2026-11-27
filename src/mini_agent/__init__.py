@@ -36,7 +36,9 @@ def build_parser() -> argparse.ArgumentParser:
 def format_tools(registry: ToolRegistry) -> str:
     """Render registry as one name  description line per tool."""
     tools = registry.tools()
-    width = max((len(tool.name) for tool in tools), default=0)
+    if not tools:
+        return "(no tools registered)"
+    width = max(len(tool.name) for tool in tools)
     return "\n".join(f"{tool.name:<{width}}  {tool.description}" for tool in tools)
 
 

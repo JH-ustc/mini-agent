@@ -38,3 +38,9 @@ def test_list_tools_prints_registry_and_skips_greeting(capsys) -> None:
     assert "echo" in out
     assert "Return the given text unchanged." in out
     assert "Hello from mini-agent!" not in out
+
+def test_format_tools_on_empty_registry_says_none() -> None:
+    from mini_agent import format_tools
+    from mini_agent.agent import ToolRegistry
+
+    assert format_tools(ToolRegistry()) == "(no tools registered)"
