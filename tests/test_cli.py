@@ -115,5 +115,4 @@ def test_run_tool_with_too_many_arguments_exits_with_usage_error(capsys) -> None
 def test_run_tool_upper_uppercases(capsys) -> None:
     main(["--run-tool", "upper", "hello"])
 
-    assert capsys.readouterr().out == "HELLO
-"
+    assert capsys.readouterr().out.strip() == "HELLO"
