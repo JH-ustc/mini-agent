@@ -14,6 +14,14 @@ class Tool:
     description: str
     func: Callable[..., str]
 
+    def __post_init__(self) -> None:
+        if not self.name:
+            raise ValueError("tool name must not be empty")
+        if any(char.isspace() for char in self.name):
+            raise ValueError(f"tool name must not contain whitespace: {self.name!r}")
+        if not self.description.strip():
+            raise ValueError(f"tool {self.name!r} must have a description")
+
     def __call__(self, *args: object, **kwargs: object) -> str:
         """Invoke the underlying function."""
         return self.func(*args, **kwargs)

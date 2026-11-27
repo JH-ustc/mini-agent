@@ -65,3 +65,14 @@ def test_unregister_unknown_tool_lists_known_names() -> None:
 
     with pytest.raises(KeyError, match=r"unknown tool: missing \(known: a\)"):
         registry.unregister("missing")
+
+
+@pytest.mark.parametrize("name", ["", "has space", "tab\tname"])
+def test_tool_name_must_be_non_empty_single_token(name: str) -> None:
+    with pytest.raises(ValueError, match=r"tool name"):
+        Tool(name=name, description="does nothing", func=lambda: "ok")
+
+
+def test_tool_description_must_not_be_blank() -> None:
+    with pytest.raises(ValueError, match=r"must have a description"):
+        Tool(name="blank", description="   ", func=lambda: "ok")
