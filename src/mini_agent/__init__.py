@@ -1,6 +1,7 @@
 """Command-line entry point for mini-agent."""
 
 import argparse
+import inspect
 import json
 from importlib.metadata import PackageNotFoundError, version
 
@@ -86,6 +87,10 @@ def main(argv: list[str] | None = None) -> None:
             tool = registry.get(args.run_tool)
         except KeyError as exc:
             parser.error(exc.args[0])
+        try:
+            inspect.signature(tool.func).bind(*args.tool_args)
+        except TypeError as exc:
+            parser.error(f"cannot run tool {args.run_tool!r}: {exc}")
         print(tool(*args.tool_args))
         return
     if args.list_tools:

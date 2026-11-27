@@ -98,3 +98,13 @@ def test_json_without_list_tools_exits_with_usage_error(capsys) -> None:
 
     assert excinfo.value.code == 2
     assert "--json requires --list-tools" in capsys.readouterr().err
+
+
+def test_run_tool_with_too_many_arguments_exits_with_usage_error(capsys) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--run-tool", "echo", "a", "b"])
+
+    assert excinfo.value.code == 2
+    err = capsys.readouterr().err
+    assert "cannot run tool 'echo'" in err
+    assert "too many positional arguments" in err
