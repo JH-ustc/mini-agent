@@ -1,11 +1,12 @@
 """Command-line entry point for mini-agent."""
 
 import argparse
+import json
 from importlib.metadata import PackageNotFoundError, version
 
 from mini_agent.agent import ToolRegistry, build_default_registry
 
-__all__ = ["build_parser", "main"]
+__all__ = ["build_parser", "format_tools", "format_tools_json", "main"]
 
 
 def _package_version() -> str:
@@ -31,6 +32,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="list the tools registered with the default agent and exit",
     )
     parser.add_argument(
+        "--json",
+        action="store_true",
+        help="with --list-tools, print the registry as JSON",
+    )
+    parser.add_argument(
         "--run-tool",
         metavar="NAME",
         help="run the named tool with the trailing arguments and exit",
@@ -53,6 +59,17 @@ def format_tools(registry: ToolRegistry) -> str:
     return "\n".join(f"{tool.name:<{width}}  {tool.description}" for tool in tools)
 
 
+def format_tools_json(registry: ToolRegistry) -> str:
+    """Render registry as a JSON array of name/description objects."""
+    return json.dumps(
+        [
+            {"name": tool.name, "description": tool.description}
+            for tool in registry.tools()
+        ],
+        indent=2,
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     """Run the mini-agent command line."""
     parser = build_parser()
@@ -61,6 +78,8 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--run-tool and --list-tools are mutually exclusive")
     if args.tool_args and not args.run_tool:
         parser.error("unexpected arguments without --run-tool")
+    if args.json and not args.list_tools:
+        parser.error("--json requires --list-tools")
     if args.run_tool:
         registry = build_default_registry()
         try:
@@ -70,6 +89,7 @@ def main(argv: list[str] | None = None) -> None:
         print(tool(*args.tool_args))
         return
     if args.list_tools:
-        print(format_tools(build_default_registry()))
+        registry = build_default_registry()
+        print(format_tools_json(registry) if args.json else format_tools(registry))
         return
     print("Hello from mini-agent!")

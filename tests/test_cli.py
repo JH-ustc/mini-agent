@@ -80,3 +80,21 @@ def test_run_tool_and_list_tools_are_mutually_exclusive(capsys) -> None:
 
     assert excinfo.value.code == 2
     assert "mutually exclusive" in capsys.readouterr().err
+
+
+def test_list_tools_json_round_trips(capsys) -> None:
+    import json
+
+    main(["--list-tools", "--json"])
+
+    assert json.loads(capsys.readouterr().out) == [
+        {"name": "echo", "description": "Return the given text unchanged."}
+    ]
+
+
+def test_json_without_list_tools_exits_with_usage_error(capsys) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--json"])
+
+    assert excinfo.value.code == 2
+    assert "--json requires --list-tools" in capsys.readouterr().err
