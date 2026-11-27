@@ -30,6 +30,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="list the tools registered with the default agent and exit",
     )
+    parser.add_argument(
+        "--run-tool",
+        metavar="NAME",
+        help="run the named tool with the trailing arguments and exit",
+    )
+    parser.add_argument(
+        "tool_args",
+        nargs="*",
+        metavar="ARG",
+        help="arguments forwarded to the --run-tool command",
+    )
     return parser
 
 
@@ -44,7 +55,20 @@ def format_tools(registry: ToolRegistry) -> str:
 
 def main(argv: list[str] | None = None) -> None:
     """Run the mini-agent command line."""
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.run_tool and args.list_tools:
+        parser.error("--run-tool and --list-tools are mutually exclusive")
+    if args.tool_args and not args.run_tool:
+        parser.error("unexpected arguments without --run-tool")
+    if args.run_tool:
+        registry = build_default_registry()
+        try:
+            tool = registry.get(args.run_tool)
+        except KeyError as exc:
+            parser.error(exc.args[0])
+        print(tool(*args.tool_args))
+        return
     if args.list_tools:
         print(format_tools(build_default_registry()))
         return

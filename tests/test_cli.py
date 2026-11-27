@@ -44,3 +44,39 @@ def test_format_tools_on_empty_registry_says_none() -> None:
     from mini_agent.agent import ToolRegistry
 
     assert format_tools(ToolRegistry()) == "(no tools registered)"
+
+
+def test_run_tool_forwards_arguments(capsys) -> None:
+    main(["--run-tool", "echo", "hello"])
+
+    assert capsys.readouterr().out == "hello\n"
+
+
+def test_run_tool_defaults_to_empty_input(capsys) -> None:
+    main(["--run-tool", "echo"])
+
+    assert capsys.readouterr().out == "\n"
+
+
+def test_run_tool_unknown_name_exits_with_usage_error(capsys) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--run-tool", "missing"])
+
+    assert excinfo.value.code == 2
+    assert "unknown tool: missing (known: echo)" in capsys.readouterr().err
+
+
+def test_arguments_without_run_tool_exit_with_usage_error(capsys) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["hello"])
+
+    assert excinfo.value.code == 2
+    assert "unexpected arguments without --run-tool" in capsys.readouterr().err
+
+
+def test_run_tool_and_list_tools_are_mutually_exclusive(capsys) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--run-tool", "echo", "--list-tools"])
+
+    assert excinfo.value.code == 2
+    assert "mutually exclusive" in capsys.readouterr().err
