@@ -36,8 +36,19 @@ class ToolRegistry:
         try:
             return self._tools[name]
         except KeyError:
-            known = ", ".join(self._tools) or "<none>"
-            raise KeyError(f"unknown tool: {name} (known: {known})") from None
+            raise self._unknown(name) from None
+
+    def unregister(self, name: str) -> Tool:
+        """Remove the tool called name, returning it, or raise KeyError."""
+        try:
+            return self._tools.pop(name)
+        except KeyError:
+            raise self._unknown(name) from None
+
+    def _unknown(self, name: str) -> KeyError:
+        """Build the KeyError listing the currently registered names."""
+        known = ", ".join(self._tools) or "<none>"
+        return KeyError(f"unknown tool: {name} (known: {known})")
 
     def tools(self) -> tuple[Tool, ...]:
         """Return the registered tools in registration order."""

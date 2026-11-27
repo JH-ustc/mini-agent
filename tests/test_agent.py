@@ -47,3 +47,21 @@ def test_tool_is_callable_through_registry() -> None:
 
     assert echo("hi") == "hi"
     assert echo("hi") == registry.get("echo").func("hi")
+
+
+def test_unregister_removes_and_returns_tool() -> None:
+    registry = ToolRegistry()
+    tool = _tool("gone")
+    registry.register(tool)
+
+    assert registry.unregister("gone") is tool
+    assert "gone" not in registry
+    assert len(registry) == 0
+
+
+def test_unregister_unknown_tool_lists_known_names() -> None:
+    registry = ToolRegistry()
+    registry.register(_tool("a"))
+
+    with pytest.raises(KeyError, match=r"unknown tool: missing \(known: a\)"):
+        registry.unregister("missing")
