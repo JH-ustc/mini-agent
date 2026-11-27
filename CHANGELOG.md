@@ -14,6 +14,7 @@
 - Add `--run-tool NAME [ARG ...]` for invoking a registered tool from the shell.
 - Add `--json` to `--list-tools` for machine-readable output.
 - Expand `CONTRIBUTING.md` with the checks to run locally and what CI does.
+- Add an `upper` tool so `--run-tool` has a second command beyond `echo`.
 
 ## 0.1.0 - 2026-09-29
 

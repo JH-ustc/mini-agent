@@ -76,3 +76,10 @@ def test_tool_name_must_be_non_empty_single_token(name: str) -> None:
 def test_tool_description_must_not_be_blank() -> None:
     with pytest.raises(ValueError, match=r"must have a description"):
         Tool(name="blank", description="   ", func=lambda: "ok")
+
+
+def test_default_registry_ships_echo_and_upper() -> None:
+    registry = build_default_registry()
+
+    assert registry.names() == ("echo", "upper")
+    assert registry.get("upper")("hi") == "HI"

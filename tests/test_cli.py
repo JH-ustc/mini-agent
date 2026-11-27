@@ -36,6 +36,7 @@ def test_list_tools_prints_registry_and_skips_greeting(capsys) -> None:
 
     out = capsys.readouterr().out
     assert "echo" in out
+    assert "upper" in out
     assert "Return the given text unchanged." in out
     assert "Hello from mini-agent!" not in out
 
@@ -63,7 +64,7 @@ def test_run_tool_unknown_name_exits_with_usage_error(capsys) -> None:
         main(["--run-tool", "missing"])
 
     assert excinfo.value.code == 2
-    assert "unknown tool: missing (known: echo)" in capsys.readouterr().err
+    assert "unknown tool: missing (known: echo, upper)" in capsys.readouterr().err
 
 
 def test_arguments_without_run_tool_exit_with_usage_error(capsys) -> None:
@@ -88,7 +89,8 @@ def test_list_tools_json_round_trips(capsys) -> None:
     main(["--list-tools", "--json"])
 
     assert json.loads(capsys.readouterr().out) == [
-        {"name": "echo", "description": "Return the given text unchanged."}
+        {"name": "echo", "description": "Return the given text unchanged."},
+        {"name": "upper", "description": "Return the given text uppercased."},
     ]
 
 
@@ -108,3 +110,10 @@ def test_run_tool_with_too_many_arguments_exits_with_usage_error(capsys) -> None
     err = capsys.readouterr().err
     assert "cannot run tool 'echo'" in err
     assert "too many positional arguments" in err
+
+
+def test_run_tool_upper_uppercases(capsys) -> None:
+    main(["--run-tool", "upper", "hello"])
+
+    assert capsys.readouterr().out == "HELLO
+"

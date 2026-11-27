@@ -77,10 +77,17 @@ def _echo(text: str = "") -> str:
     return text
 
 
+def _upper(text: str = "") -> str:
+    return text.upper()
+
+
 def build_default_registry() -> ToolRegistry:
     """Return a registry holding the tools shipped with the skeleton."""
     registry = ToolRegistry()
     registry.register(
         Tool(name="echo", description="Return the given text unchanged.", func=_echo)
+    )
+    registry.register(
+        Tool(name="upper", description="Return the given text uppercased.", func=_upper)
     )
     return registry

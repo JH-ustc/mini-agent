@@ -35,8 +35,8 @@ and `tests/test_agent.py` covers the registry.
 `src/mini_agent/agent.py` holds the first agent primitives: a frozen `Tool` dataclass, which
 validates its name and description on construction, and a `ToolRegistry` that rejects duplicate
 names, offers `unregister()`, and reports the known names when a lookup fails.
-`build_default_registry()` returns the tools shipped with the skeleton — today just `echo`,
-a placeholder that returns its input unchanged.
+`build_default_registry()` returns the tools shipped with the skeleton: `echo`, which returns
+its input unchanged, and `upper`, which uppercases it.
 
 ## Project layout
 
