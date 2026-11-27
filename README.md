@@ -11,26 +11,46 @@ A minimal Python agent project skeleton managed with [uv](https://docs.astral.sh
 
 ## Quick start
 
+```bash
+uv sync
+uv run mini-agent
+uv run mini-agent --version
+uv run mini-agent --list-tools
+uv run python -m mini_agent
+uv run pytest
+```
 
-
-The entry point is  and currently prints .
- prints the installed package version,  prints the tools registered
-with the default agent, and the  module makes  work the
-same way.  covers the greeting and version paths, while
- covers help, usage errors and .
+The entry point is `src/mini_agent/__init__.py` and currently prints `Hello from mini-agent!`.
+`--version` prints the installed package version, `--list-tools` prints the tools registered
+with the default agent, and the `__main__.py` module makes `python -m mini_agent` work the
+same way. `tests/test_smoke.py` covers the greeting and `--version` paths, `tests/test_cli.py`
+covers help, usage errors and `--list-tools`, and `tests/test_agent.py` covers the registry.
 
 ## Tools
 
- holds the first agent primitives: a frozen  dataclass and a
- that rejects duplicate names and reports the known names when a lookup fails.
- returns the tools shipped with the skeleton — today just ,
+`src/mini_agent/agent.py` holds the first agent primitives: a frozen `Tool` dataclass and a
+`ToolRegistry` that rejects duplicate names and reports the known names when a lookup fails.
+`build_default_registry()` returns the tools shipped with the skeleton — today just `echo`,
 a placeholder that returns its input unchanged.
 
 ## Project layout
 
-
+```text
+.
+├── pyproject.toml
+├── .python-version
+├── .github/workflows/ci.yml
+├── src/mini_agent/
+│   ├── __init__.py
+│   ├── __main__.py
+│   └── agent.py
+└── tests/
+    ├── test_agent.py
+    ├── test_cli.py
+    └── test_smoke.py
+```
 
 ## Status
 
 Early skeleton (W1D1). Agent functionality will be added incrementally.
-GitHub Actions runs the test suite on every push to  and on pull requests.
+GitHub Actions runs the test suite on every push to `main` and on pull requests.
