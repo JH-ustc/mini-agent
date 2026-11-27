@@ -11,3 +11,6 @@ wheels/
 .env
 
 .env.save
+
+# Ruff cache
+.ruff_cache/

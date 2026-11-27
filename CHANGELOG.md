@@ -15,6 +15,7 @@
 - Add `--json` to `--list-tools` for machine-readable output.
 - Expand `CONTRIBUTING.md` with the checks to run locally and what CI does.
 - Add an `upper` tool so `--run-tool` has a second command beyond `echo`.
+- Add ruff (`B`, `E`, `F`, `I`, `UP`) and run it in CI before the tests.
 
 ## 0.1.0 - 2026-09-29
 
